@@ -1,4 +1,5 @@
 import csv
+from django.http import JsonResponse
 import json
 import urllib.request
 import unicodedata
@@ -453,3 +454,29 @@ def resolver_cep_tratado(cep_atual: str | None, cidade: str | None, uf: str | No
 
     novo_cep = (buscar_cep_por_bairro(cidade or "", uf or "", bairro or "") or "").strip()
     return novo_cep or cep_limpo
+
+def clientes_tratados_json(request):
+    clientes = list(
+        ClienteTratado.objects.values(
+            "id",
+            "id_cliente",
+            "razao_social",
+            "cnpj",
+            "email",
+            "telefone",
+            "cep",
+            "bairro_informado",
+            "cidade",
+            "uf",
+            "data_cadastro",
+            "vendedor_responsavel",
+        )
+    )
+
+    return JsonResponse(
+        {
+            "total": len(clientes),
+            "clientes": clientes,
+        },
+        json_dumps_params={"ensure_ascii": False, "indent": 2},
+    )
